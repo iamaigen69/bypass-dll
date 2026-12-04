@@ -8,8 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install 32-bit toolchain
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm mingw-w64-i686-gcc"
+        shell: cmd
+
       - name: Build 32-bit DLL
-        run: C:\Strawberry\c\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
+        run: |
+          C:\msys64\mingw32\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
         shell: cmd
 
       - name: Upload DLL
