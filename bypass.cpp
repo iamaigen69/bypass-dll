@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <stdio.h>
 
 BYTE origSetWDA[5] = {0};
 
@@ -16,10 +17,21 @@ void InstallHook(void* target, void* detour, BYTE* original) {
 }
 
 void InstallAllHooks() {
+    FILE* f = fopen("C:\\dll_log.txt", "a");
+    if (f) { fprintf(f, "InstallAllHooks called\n"); fclose(f); }
+
     HMODULE u32 = GetModuleHandleA("user32.dll");
-    if (!u32) return;
+    if (!u32) {
+        FILE* f2 = fopen("C:\\dll_log.txt", "a");
+        if (f2) { fprintf(f2, "user32.dll not found!\n"); fclose(f2); }
+        return;
+    }
     void* pSWDA = (void*)GetProcAddress(u32, "SetWindowDisplayAffinity");
-    if (pSWDA) InstallHook(pSWDA, (void*)MySetWindowDisplayAffinity, origSetWDA);
+    if (pSWDA) {
+        InstallHook(pSWDA, (void*)MySetWindowDisplayAffinity, origSetWDA);
+        FILE* f3 = fopen("C:\\dll_log.txt", "a");
+        if (f3) { fprintf(f3, "Hook installed on SetWindowDisplayAffinity\n"); fclose(f3); }
+    }
 }
 
 bool IsTargetProcess() {
@@ -40,6 +52,11 @@ static DWORD WINAPI ThreadProc(LPVOID) {
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved) {
     if (reason == DLL_PROCESS_ATTACH) {
+        FILE* f = fopen("C:\\dll_log.txt", "a");
+        if (f) {
+            fprintf(f, "DLL loaded into: %s\n", GetCommandLineA());
+            fclose(f);
+        }
         if (!IsTargetProcess()) return TRUE;
         DisableThreadLibraryCalls(hModule);
         CreateThread(NULL, 0, ThreadProc, NULL, 0, NULL);
