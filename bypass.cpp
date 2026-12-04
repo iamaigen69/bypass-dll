@@ -22,11 +22,9 @@ void InstallAllHooks() {
     if (pSWDA) InstallHook(pSWDA, (void*)MySetWindowDisplayAffinity, origSetWDA);
 }
 
-// Safe process check using PEB — no Win32 calls, no loader lock risk
 bool IsTargetProcess() {
-    wchar_t* cmdLine = GetCommandLineW(); // safe in DllMain
+    wchar_t* cmdLine = GetCommandLineW();
     if (!cmdLine) return false;
-    // lowercase comparison manually
     wchar_t buf[512] = {0};
     for (int i = 0; i < 511 && cmdLine[i]; i++)
         buf[i] = (cmdLine[i] >= L'A' && cmdLine[i] <= L'Z') ? cmdLine[i] + 32 : cmdLine[i];
@@ -34,15 +32,17 @@ bool IsTargetProcess() {
            wcsstr(buf, L"browserlock") != NULL;
 }
 
+static DWORD WINAPI ThreadProc(LPVOID) {
+    Sleep(300);
+    InstallAllHooks();
+    return 0;
+}
+
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved) {
     if (reason == DLL_PROCESS_ATTACH) {
         if (!IsTargetProcess()) return TRUE;
         DisableThreadLibraryCalls(hModule);
-        CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)[](LPVOID) -> DWORD {
-            Sleep(300);
-            InstallAllHooks();
-            return 0;
-        }, NULL, 0, NULL);
+        CreateThread(NULL, 0, ThreadProc, NULL, 0, NULL);
     }
     return TRUE;
 }
