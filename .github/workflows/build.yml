@@ -7,12 +7,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      
+
+      - name: Install 32-bit MinGW
+        run: |
+          choco install mingw --x86 -y
+        shell: cmd
+
       - name: Build 32-bit DLL
         run: |
-          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
-        shell: bash
-        
+          C:\ProgramData\mingw32\mingw32\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
+        shell: cmd
+
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
