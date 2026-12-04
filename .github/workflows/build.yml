@@ -8,13 +8,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
-      - name: Build DLL
+      - name: Build 32-bit DLL
         run: |
-          g++ -shared -o bypass.dll bypass.cpp -luser32 -lkernel32 -static -m64 -fpermissive
+          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
         shell: bash
         
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
           name: bypass-dll
-          path: bypass.dll
+          path: cnmpa040C.dll
