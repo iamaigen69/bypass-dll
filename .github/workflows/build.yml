@@ -8,17 +8,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Find g++ locations
+      - name: Discover compilers
         run: |
+          dir C:\msys64\ 
           where g++
-          dir C:\msys64\mingw32\bin\g++.exe
-          dir C:\msys64\mingw64\bin\g++.exe
+          where gcc
         shell: cmd
         continue-on-error: true
 
       - name: Build 32-bit DLL
-        run: C:\msys64\mingw32\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
-        shell: cmd
+        run: |
+          $env:PATH = "C:\msys64\mingw32\bin;" + $env:PATH
+          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
+        shell: powershell
 
       - name: Upload DLL
         uses: actions/upload-artifact@v4
