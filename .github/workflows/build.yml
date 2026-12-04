@@ -8,25 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install 32-bit toolchain
-        run: C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm mingw-w64-i686-gcc 2>&1"
-        shell: cmd
-
-      - name: Build 32-bit DLL
-        working-directory: ${{ github.workspace }}
+      - name: Build 64-bit DLL
         run: |
-          set MSYS2_PATH=C:\msys64\mingw32\bin
-          set PATH=%MSYS2_PATH%;%PATH%
-          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
+          set PATH=C:\mingw64\bin;%PATH%
+          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m64 -fpermissive
         shell: cmd
-
-      - name: Verify
-        run: dir ${{ github.workspace }}\cnmpa040C.dll
-        shell: cmd
-        continue-on-error: true
 
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
-          name: bypass-dll
-          path: ${{ github.workspace }}\cnmpa040C.dll
+          name: bypass-dll-64
+          path: cnmpa040C.dll
