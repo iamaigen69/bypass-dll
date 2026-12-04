@@ -8,14 +8,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install 32-bit MinGW
+      - name: Find g++ locations
         run: |
-          choco install mingw --x86 -y
+          where g++
+          dir C:\msys64\mingw32\bin\g++.exe
+          dir C:\msys64\mingw64\bin\g++.exe
         shell: cmd
+        continue-on-error: true
 
       - name: Build 32-bit DLL
-        run: |
-          C:\ProgramData\mingw32\mingw32\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
+        run: C:\msys64\mingw32\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
         shell: cmd
 
       - name: Upload DLL
