@@ -8,19 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Discover compilers
-        run: |
-          dir C:\msys64\ 
-          where g++
-          where gcc
-        shell: cmd
-        continue-on-error: true
-
       - name: Build 32-bit DLL
-        run: |
-          $env:PATH = "C:\msys64\mingw32\bin;" + $env:PATH
-          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
-        shell: powershell
+        run: C:\Strawberry\c\bin\g++.exe -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m32 -fpermissive
+        shell: cmd
 
       - name: Upload DLL
         uses: actions/upload-artifact@v4
