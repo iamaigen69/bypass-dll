@@ -38,7 +38,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID reserved) {
     if (reason == DLL_PROCESS_ATTACH) {
         if (!IsTargetProcess()) return TRUE;
         DisableThreadLibraryCalls(hModule);
-        CreateThread(NULL, 0, [](LPVOID) -> DWORD {
+        CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)[](LPVOID) -> DWORD {
             Sleep(300);
             InstallAllHooks();
             return 0;
