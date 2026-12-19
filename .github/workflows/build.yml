@@ -7,15 +7,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Build 64-bit DLL
+      
+      - name: Build DLL
         run: |
-          set PATH=C:\mingw64\bin;%PATH%
-          g++ -shared -o cnmpa040C.dll bypass.cpp -luser32 -lkernel32 -static -m64 -fpermissive
-        shell: cmd
-
+          g++ -shared -o bypass.dll bypass.cpp -luser32 -lkernel32 -static -m64 -fpermissive
+        shell: bash
+        
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
-          name: bypass-dll-64
-          path: cnmpa040C.dll
+          name: bypass-dll
+          path: bypass.dll
